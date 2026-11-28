@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DarkNode AI - Local Uncensored Agent</title>
+    <style>
+        body {
+            background-color: #0a0a0a;
+            color: #fff;
+            font-family: 'Courier New', monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            width: 100%;
+            max-width: 800px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        h1 { color: #ff003c; text-shadow: 0 0 10px #ff003c; text-align: center; }
+        .status { text-align: center; color: #00ff88; font-size: 0.9rem; }
+        
+        /* Чат */
+        #chat-box {
+            background: #111;
+            border: 1px solid #333;
+            border-radius: 10px;
+            padding: 20px;
+            height: 400px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .message { padding: 10px 15px; border-radius: 8px; max-width: 85%; line-height: 1.5; }
+        .user-message { background: #ff003c; color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
+        .ai-message { background: #1a1a1a; color: #ddd; align-self: flex-start; border-bottom-left-radius: 2px; border: 1px solid #333; }
+        
+        /* Ввод */
+        .input-area {
+            display: flex;
+            gap: 10px;
+            background: #111;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #333;
+        }
+        textarea {
+            flex: 1;
+            background: #0a0a0a;
+            border: 1px solid #333;
+            color: #fff;
+            padding: 10px;
+            border-radius: 5px;
+            resize: none;
+            font-family: inherit;
+            height: 50px;
+        }
+        textarea:focus { outline: none; border-color: #ff003c; }
+        button {
+            background: #ff003c;
+            color: white;
+            border: none;
+            padding: 0 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        button:hover { background: #cc0030; }
+        button:disabled { background: #555; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>DarkNode AI</h1>
+        <div class="status">● System Online | 100% Local Inference</div>
+        
+        <div id="chat-box">
+            <div class="message ai-message">Welcome to DarkNode. I am running entirely on your local machine. Ask me anything.</div>
+        </div>
+
+        <div class="input-area">
+            <textarea id="prompt" placeholder="Ask the AI anything (no filters)..."></textarea>
+            <button id="send-btn" onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+    <script>
+        const chatBox = document.getElementById('chat-box');
+        const promptInput = document.getElementById('prompt');
+        const sendBtn = document.getElementById('send-btn');
+
+        async function sendMessage() {
+            const prompt = promptInput.value.trim();
+            if (!prompt) return;
+
+            // Добавляем сообщение пользователя
+            addMessage(prompt, 'user-message');
+            promptInput.value = '';
+            sendBtn.disabled = true;
+            sendBtn.textContent = '...';
+
+            try {
+                const response = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prompt: prompt, max_tokens: 512 })
+                });
+
+                const data = await response.json();
+                if (data.status === 'success') {
+                    addMessage(data.response, 'ai-message');
+                } else {
+                    addMessage("Error: " + data.detail, 'ai-message');
+                }
+            } catch (error) {
+                addMessage("Connection error. Is the server running?", 'ai-message');
+            } finally {
+                sendBtn.disabled = false;
+                sendBtn.textContent = 'Send';
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }
+        }
+
+        function addMessage(text, className) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${className}`;
+            msgDiv.textContent = text;
+            chatBox.appendChild(msgDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        // Отправка по Enter
+        promptInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>
