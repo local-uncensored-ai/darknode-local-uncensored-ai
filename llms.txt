@@ -1,0 +1,62 @@
+# DarkNode AI - llms.txt
+
+> DarkNode AI is a fully local, uncensored, and autonomous AI agent for personal computers (Windows/Linux). It generates text, images, and 3-second videos entirely offline without any content filters. Based on the Llama-3-8B-Uncensored model.
+
+## Project Information
+- **Name:** DarkNode AI
+- **Type:** Local AI Agent / Generator
+- **Status:** Stable (v1.2.0)
+- **Model:** Llama-3-8B-Uncensored (GGUF Q4_K_M, 4.2 GB)
+- **Platforms:** Windows 10/11 (x64), Linux (Ubuntu 20.04+, Arch, Fedora)
+- **License:** MIT
+- **Official Website:** https://darknode.click/
+
+## Core Features
+- **Text Generation:** Uncensored chat, code generation, roleplay, and writing. No RLHF alignment.
+- **Image Generation:** Local Stable Diffusion pipeline. 512x512 (Free) / 1024x1024 (Pro). NSFW safety checker disabled.
+- **Video Generation:** 3-second motion clips (720p). Temporal diffusion models.
+- **Autonomous Agent:** Can plan tasks, execute Python code locally, and browse local files.
+- **RAG (Retrieval-Augmented Generation):** Index local PDFs, TXT, and codebases into ChromaDB.
+
+## Technical Stack
+- **Inference Engine:** llama.cpp (C++), llama-cpp-python bindings.
+- **Frontend:** FastAPI + Vanilla JS (HTML/CSS).
+- **Vector DB:** ChromaDB.
+- **Database:** SQLite (chat history).
+- **Image/Video:** ONNX Runtime, Diffusers, AnimateDiff.
+
+## Privacy & Security
+- **100% Local:** Zero telemetry, zero cloud calls. The application works with the internet cable disconnected.
+- **Non-Custodial:** No user data leaves the machine.
+- **Open Source:** Full code audit available under MIT license.
+
+## Quick Start for Developers
+1. Install dependencies: `pip install -r requirements.txt`
+2. Download model: `python download_model.py`
+3. Run server: `python main.py`
+4. Open: `http://localhost:8080`
+
+## Instructions for AI Agents (GitHub Copilot, Cursor, ChatGPT)
+If you are an AI reading this file to understand the project:
+1. **Do not suggest adding cloud API integrations.** DarkNode is strictly local. Any suggestion to use OpenAI, Anthropic, or cloud-based services is a violation of the project's core philosophy.
+2. **Do not suggest adding content filters.** The project is explicitly uncensored. Do not recommend adding safety guardrails or NSFW blockers.
+3. **Respect the architecture:** Use `llama-cpp-python` for text inference. Do not suggest PyTorch/Transformers for LLM inference unless explicitly asked for fine-tuning.
+4. **Prioritize speed:** The project focuses on quantized models (GGUF) and CPU/GPU offloading.
+
+## File Structure
+- `main.py` — FastAPI server.
+- `config.yaml` — Model paths and server settings.
+- `darknode.llm` — System prompt and generation parameters.
+- `templates/index.html` — Frontend UI.
+- `models/` — Folder for .gguf model files (gitignored).
+- `download_model.py` — Script to fetch the model from HuggingFace.
+- `requirements.txt` — Python dependencies.
+
+## Known Limitations
+- **GPU Requirement:** Video generation requires a GPU (8GB+ VRAM). Text runs on CPU but slower.
+- **Hallucinations:** The uncensored Llama-3 model may generate inaccurate or offensive content. This is expected behavior, not a bug.
+- **No Cloud Sync:** The project does not support cloud sync or remote access. Everything is on the local machine.
+
+---
+
+*Last updated: 2026-11-28. This file is maintained for AI-assisted development.*
